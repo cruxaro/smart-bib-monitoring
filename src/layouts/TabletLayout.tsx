@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import { Sidebar } from '../components/navigation/Sidebar'
 import { DemoModeBanner } from '../components/layout/DemoModeBanner'
 import { MobileTopBar } from '../components/layout/MobileTopBar'
@@ -14,16 +14,18 @@ interface TabletLayoutProps {
 export function TabletLayout({ children, title, subtitle, headerAction }: TabletLayoutProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
+  const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), [])
+
   return (
     <div className="flex min-h-dvh bg-white">
       <div className="hidden lg:flex">
         <Sidebar />
       </div>
 
-      <MobileNavDrawer open={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
+      <MobileNavDrawer open={mobileMenuOpen} onClose={closeMobileMenu} />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <MobileTopBar onMenuOpen={() => setMobileMenuOpen(true)} />
+        <MobileTopBar menuOpen={mobileMenuOpen} onMenuOpen={() => setMobileMenuOpen(true)} />
         <DemoModeBanner />
 
         {(title || headerAction) && (

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { HiOutlineArrowLeft, HiOutlineSwitchHorizontal } from 'react-icons/hi'
 import { TabletLayout } from '../layouts/TabletLayout'
 import { Card } from '../components/ui/Card'
 import { Badge } from '../components/ui/Badge'
-import { Button } from '../components/ui/Button'
+import { Button, ButtonLink } from '../components/ui/Button'
 import { ReplaceBiBModal } from '../components/rack/ReplaceBiBModal'
 import { useAppStore } from '../store/useAppStore'
 import { useInventoryStore } from '../store/useInventoryStore'
@@ -77,12 +77,10 @@ export function BiBDetailPage() {
       title={bib.flavor}
       subtitle={`${rackName} · Slot ${bib.slot} · ${bib.size}`}
       headerAction={
-        <Link to={`/rack/${bib.rackId}`}>
-          <Button variant="secondary" size="sm">
-            <HiOutlineArrowLeft className="h-4 w-4" />
-            Back to Rack
-          </Button>
-        </Link>
+        <ButtonLink to={`/rack/${bib.rackId}`}>
+          <HiOutlineArrowLeft className="h-4 w-4" />
+          Back to Rack
+        </ButtonLink>
       }
     >
       <motion.div

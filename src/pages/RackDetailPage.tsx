@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams, Link } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { HiOutlineArrowLeft } from 'react-icons/hi'
 import { TabletLayout } from '../layouts/TabletLayout'
-import { Button } from '../components/ui/Button'
+import { ButtonLink } from '../components/ui/Button'
 import { BiBCard } from '../components/rack/BiBCard'
 import { ReplaceBiBModal } from '../components/rack/ReplaceBiBModal'
 import { useAppStore } from '../store/useAppStore'
@@ -64,14 +64,13 @@ export function RackDetailPage() {
           : undefined
       }
       headerAction={
-        <Link to="/dashboard">
-          <Button variant="secondary" size="sm">
-            <HiOutlineArrowLeft className="h-4 w-4" />
-            Back to Dashboard
-          </Button>
-        </Link>
+        <ButtonLink to="/dashboard">
+          <HiOutlineArrowLeft className="h-4 w-4" />
+          Back to Dashboard
+        </ButtonLink>
       }
     >
+      {bibs.length === 0 && <p className="text-sm text-text-secondary">No BiBs in this rack.</p>}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}

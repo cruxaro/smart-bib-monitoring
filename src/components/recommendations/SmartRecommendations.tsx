@@ -26,6 +26,9 @@ export function SmartRecommendations({ recommendations }: SmartRecommendationsPr
         </div>
       </div>
 
+      {recommendations.length === 0 && (
+        <p className="text-sm text-text-secondary">No recommendations from the current readings.</p>
+      )}
       <ul className="space-y-3">
         {recommendations.map((rec) => (
           <li

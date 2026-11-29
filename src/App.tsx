@@ -1,5 +1,6 @@
 import { BrowserRouter } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
+import { AppErrorBoundary } from './components/layout/AppErrorBoundary'
 import { AppRoutes } from './routes'
 import { useSimulation } from './hooks/useSimulation'
 
@@ -11,7 +12,9 @@ function AppContent() {
 function App() {
   return (
     <BrowserRouter>
-      <AppContent />
+      <AppErrorBoundary>
+        <AppContent />
+      </AppErrorBoundary>
       <Toaster
         position="top-center"
         toastOptions={{

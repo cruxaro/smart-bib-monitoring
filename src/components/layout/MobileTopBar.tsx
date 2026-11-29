@@ -2,10 +2,11 @@ import { HiOutlineMenu } from 'react-icons/hi'
 import { APP_NAME } from '../../theme/constants'
 
 interface MobileTopBarProps {
+  menuOpen: boolean
   onMenuOpen: () => void
 }
 
-export function MobileTopBar({ onMenuOpen }: MobileTopBarProps) {
+export function MobileTopBar({ menuOpen, onMenuOpen }: MobileTopBarProps) {
   return (
     <div className="flex min-h-[52px] items-center justify-between border-b border-border bg-white px-4 py-3 lg:hidden">
       <div className="flex items-center gap-2">
@@ -17,6 +18,9 @@ export function MobileTopBar({ onMenuOpen }: MobileTopBarProps) {
       <button
         type="button"
         aria-label="Open menu"
+        aria-expanded={menuOpen}
+        aria-controls="mobile-navigation"
+        aria-haspopup="dialog"
         onClick={onMenuOpen}
         className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-text-primary hover:bg-surface"
       >

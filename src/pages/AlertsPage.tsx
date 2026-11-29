@@ -48,7 +48,7 @@ export function AlertsPage() {
       >
         {alerts.length === 0 ? (
           <p className="rounded-xl border border-border bg-surface-card px-6 py-10 text-center text-sm text-text-secondary">
-            No active alerts. All BiBs are within configured thresholds.
+            {racks.some((rack) => rack.bibs.length) ? 'No active alerts.' : 'No sensor bases to monitor.'}
           </p>
         ) : (
           alerts.map((alert, index) => (

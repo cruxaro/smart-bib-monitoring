@@ -1,3 +1,4 @@
+import { Link, type LinkProps } from 'react-router-dom'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost'
@@ -24,6 +25,18 @@ const sizeClasses: Record<ButtonSize, string> = {
   lg: 'min-h-[48px] px-6 py-3 text-base',
 }
 
+const baseClasses =
+  'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+
+export function ButtonLink({ className = '', ...props }: LinkProps) {
+  return (
+    <Link
+      className={`${baseClasses} ${variantClasses.secondary} ${sizeClasses.sm} ${className}`}
+      {...props}
+    />
+  )
+}
+
 export function Button({
   children,
   variant = 'primary',
@@ -38,8 +51,7 @@ export function Button({
       type="button"
       disabled={disabled}
       className={[
-        'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 focus-visible:ring-offset-2',
+        baseClasses,
         'disabled:cursor-not-allowed disabled:opacity-60',
         variantClasses[variant],
         sizeClasses[size],

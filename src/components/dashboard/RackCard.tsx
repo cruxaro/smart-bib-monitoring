@@ -22,7 +22,7 @@ export function RackCard({ rack }: RackCardProps) {
     <Link to={`/rack/${rack.id}`} className="block">
       <Card padding="none" hover className="group overflow-hidden transition-shadow">
         <div className="border-b border-border bg-surface px-5 py-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-base font-semibold text-text-primary group-hover:text-accent">
               {rack.name}
             </h3>

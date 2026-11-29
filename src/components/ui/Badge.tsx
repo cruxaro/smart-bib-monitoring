@@ -9,8 +9,8 @@ interface BadgeProps {
 }
 
 const variantClasses: Record<BadgeVariant, string> = {
-  healthy: 'bg-healthy-bg text-healthy',
-  low: 'bg-low-bg text-low',
+  healthy: 'bg-healthy-bg text-healthy-text',
+  low: 'bg-low-bg text-low-text',
   critical: 'bg-critical-bg text-critical',
   empty: 'bg-surface text-text-muted',
   unavailable: 'bg-surface text-text-secondary',

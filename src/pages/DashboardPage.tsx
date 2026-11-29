@@ -41,7 +41,7 @@ export function DashboardPage() {
       title="Dashboard"
       subtitle={locationName ? `${locationName} · Live BiB sensor readings` : undefined}
       headerAction={
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="primary" size="sm" onClick={handleStartDemo}>
             <HiOutlinePlay className="h-4 w-4" />
             Start Demo
@@ -68,6 +68,7 @@ export function DashboardPage() {
           <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-text-secondary">
             Rack Overview
           </h2>
+          {racks.length === 0 && <p className="text-sm text-text-secondary">No racks at this location.</p>}
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
             {racks.map((rack, index) => (
               <motion.div

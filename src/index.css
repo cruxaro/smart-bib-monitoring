@@ -8,11 +8,13 @@
   --color-surface-card: #fafafa;
   --color-border: #e4e4e7;
   --color-text-primary: #18181b;
-  --color-text-secondary: #71717a;
-  --color-text-muted: #a1a1aa;
+  --color-text-secondary: #62626b;
+  --color-text-muted: #6b6b75;
   --color-healthy: #16a34a;
+  --color-healthy-text: #166534;
   --color-healthy-bg: #f0fdf4;
   --color-low: #ca8a04;
+  --color-low-text: #854d0e;
   --color-low-bg: #fefce8;
   --color-critical: #c32026;
   --color-critical-bg: #fef2f2;
@@ -37,6 +39,11 @@
     font-family: var(--font-sans);
     background-color: #ffffff;
     color: var(--color-text-primary);
+  }
+
+  :is(a, button, input, select):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 
   #root {
