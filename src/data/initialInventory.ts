@@ -275,8 +275,7 @@ function createBiB(
     profile.remainingOverrides?.[slotKey] ??
     clampPercent(config.remainingPercent + profile.percentShift + seededVariation(locationId, rackId, slot))
 
-  const { tareWeight, startingNetSyrupWeight } = getSizeDefaults(config.size)
-  const hoseOffset = config.size === '5 gal' ? 0.5 : 0.3
+  const { tareWeight, startingNetSyrupWeight, hoseOffset } = getSizeDefaults(config.size)
   const netSyrupWeight = startingNetSyrupWeight * (remainingPercent / 100)
   const grossSensorWeight = tareWeight + hoseOffset + netSyrupWeight
 
@@ -312,8 +311,7 @@ export function resetBiBToFull(bib: BiB): BiB {
   const defaults = getSizeDefaults(bib.size)
   return {
     ...bib,
-    tareWeight: defaults.tareWeight,
-    startingNetSyrupWeight: defaults.startingNetSyrupWeight,
+    ...defaults,
     grossSensorWeight: getFullGrossWeight({
       ...bib,
       ...defaults,

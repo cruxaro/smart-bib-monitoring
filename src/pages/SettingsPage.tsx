@@ -6,6 +6,7 @@ import { Card } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { useSettingsStore } from '../store/useSettingsStore'
 import type { SimulationSpeed } from '../types'
+import { MAX_LOW_THRESHOLD, MIN_LOW_THRESHOLD } from '../utils/bibCalculations'
 
 const SPEED_OPTIONS: { value: SimulationSpeed; label: string; description: string }[] = [
   { value: 'slow', label: 'Slow', description: '5–10 seconds between ticks' },
@@ -66,8 +67,8 @@ export function SettingsPage() {
               <input
                 id="low-threshold"
                 type="range"
-                min={10}
-                max={80}
+                min={MIN_LOW_THRESHOLD}
+                max={MAX_LOW_THRESHOLD}
                 value={lowStockThreshold}
                 onChange={(e) => setLowStockThreshold(Number(e.target.value))}
                 className="w-full accent-accent"
@@ -83,7 +84,7 @@ export function SettingsPage() {
                 type="range"
                 min={1}
                 max={lowStockThreshold - 1}
-                value={Math.min(criticalThreshold, lowStockThreshold - 1)}
+                value={criticalThreshold}
                 onChange={(e) => setCriticalThreshold(Number(e.target.value))}
                 className="w-full accent-accent"
               />

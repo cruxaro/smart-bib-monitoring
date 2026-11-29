@@ -1,9 +1,6 @@
 import { create } from 'zustand'
-import { LOCATIONS } from '../data/locations'
+import { DEFAULT_LOCATION_ID, LOCATIONS } from '../data/locations'
 import { useInventoryStore } from './useInventoryStore'
-
-const DEFAULT_LOCATION_ID =
-  LOCATIONS.find((location) => location.name === 'Commons')?.id ?? LOCATIONS[0]?.id ?? null
 
 interface AppState {
   selectedLocationId: string | null
@@ -21,6 +18,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   selectedLocationId: DEFAULT_LOCATION_ID,
 
   setSelectedLocation: (locationId) => {
+    if (!LOCATIONS.some((location) => location.id === locationId)) return
     set({ selectedLocationId: locationId })
     syncInventoryLocation(locationId)
   },

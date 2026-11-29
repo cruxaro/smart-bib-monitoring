@@ -54,12 +54,15 @@ export function ReplaceBiBModal({ bib, open, onClose }: ReplaceBiBModalProps) {
   }, [open, bib])
 
   const handleConfirm = () => {
-    if (!bib) return
-    replaceBiB(bib.id, flavor, size)
+    if (!bib || !replaceBiB(bib.id, flavor, size)) {
+      toast.error('Could not replace this BiB. Check the slot, flavor, and size.')
+      return
+    }
     toast.success('BiB replaced successfully')
     handleClose()
   }
 
+  const flavors = bib && !FLAVORS.includes(bib.flavor) ? [bib.flavor, ...FLAVORS] : FLAVORS
   const currentStep = STEPS[step - 1]
   const isLastStep = step === STEPS.length
 
@@ -79,7 +82,7 @@ export function ReplaceBiBModal({ bib, open, onClose }: ReplaceBiBModalProps) {
             Cancel
           </Button>
           {isLastStep ? (
-            <Button onClick={handleConfirm}>
+            <Button onClick={handleConfirm} disabled={!bib || !flavor.trim()}>
               <HiOutlineCheck className="h-4 w-4" />
               Confirm Reset
             </Button>
@@ -122,7 +125,7 @@ export function ReplaceBiBModal({ bib, open, onClose }: ReplaceBiBModalProps) {
                 onChange={(e) => setFlavor(e.target.value)}
                 className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-text-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
-                {FLAVORS.map((f) => (
+                {flavors.map((f) => (
                   <option key={f} value={f}>
                     {f}
                   </option>
@@ -136,7 +139,10 @@ export function ReplaceBiBModal({ bib, open, onClose }: ReplaceBiBModalProps) {
               <select
                 id="replace-size"
                 value={size}
-                onChange={(e) => setSize(e.target.value as BiBSize)}
+                onChange={(e) => {
+                  const value = e.target.value
+                  if (value === '5 gal' || value === '2.5 gal') setSize(value)
+                }}
                 className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-text-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="5 gal">5 gal</option>

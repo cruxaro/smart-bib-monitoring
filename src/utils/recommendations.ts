@@ -14,23 +14,23 @@ export function generateRecommendations(
   const dinnerWindowFlavors = allEnriched
     .filter(
       ({ bib }) =>
-        bib.status === 'low' || bib.status === 'critical' || bib.remainingPercent <= 40,
+        bib.remainingPercent !== null && (bib.status !== 'healthy' || bib.remainingPercent <= 40),
     )
-    .sort((a, b) => a.bib.remainingPercent - b.bib.remainingPercent)
+    .sort((a, b) => (a.bib.remainingPercent ?? 100) - (b.bib.remainingPercent ?? 100))
 
   if (dinnerWindowFlavors.length > 0) {
     const target = dinnerWindowFlavors[0]
     recommendations.push({
       id: 'replace-before-dinner',
-      message: `Replace ${target.bib.flavor} before dinner service (${target.rack.name}, slot ${target.bib.slot})`,
-      priority: target.bib.status === 'critical' ? 'high' : 'medium',
+      message: `Replace ${target.bib.flavor} before the next service (${target.rack.name}, slot ${target.bib.slot})`,
+      priority: target.bib.status === 'critical' || target.bib.status === 'empty' ? 'high' : 'medium',
       relatedRack: target.rack.name,
     })
   }
 
   const cokeNeeds = allEnriched.filter(
     ({ bib }) =>
-      bib.flavor.toLowerCase().includes('coca-cola') &&
+      bib.flavor.toLowerCase() === 'coca-cola' && bib.size === '5 gal' &&
       (bib.status === 'low' || bib.status === 'critical'),
   )
 
@@ -43,10 +43,9 @@ export function generateRecommendations(
   }
 
   const rackLowCounts = racks.map((rack) => {
-    const lowCount = rack.bibs.filter((bib) => {
-      const m = enrichBiB(bib, thresholds)
-      return m.status === 'low' || m.status === 'critical'
-    }).length
+    const lowCount = allEnriched.filter(({ bib }) =>
+      bib.rackId === rack.id && (bib.status === 'low' || bib.status === 'critical'),
+    ).length
     return { rack, lowCount }
   })
 
@@ -72,7 +71,8 @@ export function generateRecommendations(
     })
   }
 
-  if (recommendations.length === 0) {
+  if (recommendations.length === 0 && allEnriched.length > 0 &&
+    allEnriched.every(({ bib }) => bib.status === 'healthy')) {
     recommendations.push({
       id: 'all-healthy',
       message: 'All BiBs are within healthy thresholds. No immediate action required.',

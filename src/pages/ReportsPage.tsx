@@ -16,6 +16,7 @@ export function ReportsPage() {
   const locationName = useAppStore((s) => s.getSelectedLocationName())
   const racks = useInventoryStore((s) => s.racks)
   const replacementHistory = useInventoryStore((s) => s.replacementHistory)
+  const sensorWarningBibIds = useInventoryStore((s) => s.sensorWarningBibIds)
   const thresholds = useThresholds()
 
   useEffect(() => {
@@ -25,8 +26,8 @@ export function ReportsPage() {
   }, [selectedLocationId, navigate])
 
   const reports = useMemo(
-    () => generateReports(racks, thresholds, replacementHistory),
-    [racks, thresholds, replacementHistory],
+    () => generateReports(racks, thresholds, replacementHistory, sensorWarningBibIds),
+    [racks, thresholds, replacementHistory, sensorWarningBibIds],
   )
 
   const recommendations = useMemo(

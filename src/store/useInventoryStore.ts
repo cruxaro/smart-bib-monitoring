@@ -2,14 +2,9 @@ import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import type { BiB, BiBSize, DashboardSummary, Rack, ReplacementRecord } from '../types'
 import { createInitialRacks, resetBiBToFull } from '../data/initialInventory'
-import {
-  computeDashboardSummary,
-  enrichBiB,
-  getSizeDefaults,
-} from '../utils/bibCalculations'
+import { DEFAULT_LOCATION_ID } from '../data/locations'
+import { computeDashboardSummary, enrichBiB } from '../utils/bibCalculations'
 import { useSettingsStore } from './useSettingsStore'
-
-const DEFAULT_LOCATION_ID = 'jones'
 
 interface InventoryState {
   activeLocationId: string
@@ -25,7 +20,7 @@ interface InventoryState {
   getRack: (rackId: string) => Rack | undefined
   getSummary: () => DashboardSummary
   runSimulationTick: () => void
-  replaceBiB: (bibId: string, flavor: string, size: BiBSize) => void
+  replaceBiB: (bibId: string, flavor: string, size: BiBSize) => boolean
   resetInventory: () => void
   preparePresentationDemo: () => void
 }
@@ -137,24 +132,16 @@ export const useInventoryStore = create<InventoryState>()(
       },
 
       runSimulationTick: () => {
-        const { disturbanceSimulationEnabled, presentationModeEnabled } =
+        const { disturbanceSimulationEnabled, presentationModeEnabled, criticalThreshold, lowStockThreshold } =
           useSettingsStore.getState()
         if (!disturbanceSimulationEnabled) return
 
         set((state) => {
-          const { lowStockThreshold, criticalThreshold } = useSettingsStore.getState()
           const thresholds = { lowStockThreshold, criticalThreshold }
-
-          const allBibs = state.racks.flatMap((rack) =>
-            rack.bibs.map((bib) => ({ bib, rackId: rack.id })),
-          )
-
-          const eligible = allBibs.filter(({ bib }) => {
+          const eligible = state.racks.flatMap((rack) => rack.bibs).filter((bib) => {
             const metrics = enrichBiB(bib, thresholds)
-            return metrics.netSyrupWeight > 0
+            return metrics.status !== 'unavailable' && metrics.netSyrupWeight > 0
           })
-
-          if (eligible.length === 0) return state
 
           const maxTicks = presentationModeEnabled
             ? Math.min(eligible.length, 3 + Math.floor(Math.random() * 3))
@@ -165,7 +152,7 @@ export const useInventoryStore = create<InventoryState>()(
           let nextRacks = state.racks
           let nextWarnings = [...state.sensorWarningBibIds]
 
-          for (const { bib } of targets) {
+          for (const bib of targets) {
             const decrease = presentationModeEnabled
               ? 0.5 + Math.random() * 1.0
               : 0.1 + Math.random() * 0.35
@@ -182,8 +169,10 @@ export const useInventoryStore = create<InventoryState>()(
             }
           }
 
-          if (Math.random() < 0.2 && nextWarnings.length > 0) {
+          if (nextWarnings.length > 0 && Math.random() < 0.2) {
             nextWarnings = nextWarnings.slice(1)
+          } else if (!targets.length) {
+            return state
           }
 
           return buildActiveLocationUpdate(state, nextRacks, state.replacementHistory, nextWarnings)
@@ -191,40 +180,29 @@ export const useInventoryStore = create<InventoryState>()(
       },
 
       replaceBiB: (bibId, flavor, size) => {
-        set((state) => {
-          const context = findBiBContext(state.racks, bibId)
-          const nextRacks = updateBiBInRacks(state.racks, bibId, (bib) => {
-            const defaults = getSizeDefaults(size)
-            const updated: BiB = {
-              ...bib,
-              flavor,
-              size,
-              tareWeight: defaults.tareWeight,
-              startingNetSyrupWeight: defaults.startingNetSyrupWeight,
-            }
-            return resetBiBToFull(updated)
-          })
+        const state = get()
+        const context = findBiBContext(state.racks, bibId)
+        const trimmedFlavor = flavor.trim()
+        if (!context || !trimmedFlavor || (size !== '5 gal' && size !== '2.5 gal')) return false
 
-          const record: ReplacementRecord | null = context
-            ? {
-                id: `rep-${Date.now()}-${bibId}`,
-                bibId,
-                rackId: context.rack.id,
-                rackName: context.rack.name,
-                slot: context.bib.slot,
-                flavor,
-                size,
-                timestamp: new Date().toISOString(),
-              }
-            : null
+        const nextRacks = updateBiBInRacks(state.racks, bibId, (bib) =>
+          resetBiBToFull({ ...bib, flavor: trimmedFlavor, size }),
+        )
+        const record: ReplacementRecord = {
+          id: `rep-${Date.now()}-${bibId}-${crypto.getRandomValues(new Uint32Array(1))[0]}`,
+          bibId,
+          rackId: context.rack.id,
+          rackName: context.rack.name,
+          slot: context.bib.slot,
+          flavor: trimmedFlavor,
+          size,
+          timestamp: new Date().toISOString(),
+        }
+        const nextHistory = [record, ...state.replacementHistory].slice(0, 50)
+        const nextWarnings = state.sensorWarningBibIds.filter((id) => id !== bibId)
 
-          const nextHistory = record
-            ? [record, ...state.replacementHistory].slice(0, 50)
-            : state.replacementHistory
-          const nextWarnings = state.sensorWarningBibIds.filter((id) => id !== bibId)
-
-          return buildActiveLocationUpdate(state, nextRacks, nextHistory, nextWarnings)
-        })
+        set(buildActiveLocationUpdate(state, nextRacks, nextHistory, nextWarnings))
+        return true
       },
 
       resetInventory: () =>
@@ -236,8 +214,10 @@ export const useInventoryStore = create<InventoryState>()(
 
       preparePresentationDemo: () => {
         set((state) => {
+          const { criticalThreshold, lowStockThreshold } = useSettingsStore.getState()
+          const thresholds = { criticalThreshold, lowStockThreshold }
           const healthyBibs = state.racks.flatMap((rack) =>
-            rack.bibs.map((bib) => ({ bib, rack })),
+            rack.bibs.filter((bib) => enrichBiB(bib, thresholds).status === 'healthy'),
           )
 
           if (healthyBibs.length < 3) return state
@@ -248,25 +228,21 @@ export const useInventoryStore = create<InventoryState>()(
 
           let nextRacks = state.racks
 
-          if (criticalTarget) {
-            nextRacks = updateBiBInRacks(nextRacks, criticalTarget.bib.id, (bib) =>
-              setBiBRemainingPercent(bib, 8),
-            )
-          }
+          nextRacks = updateBiBInRacks(nextRacks, criticalTarget.id, (bib) =>
+            setBiBRemainingPercent(bib, criticalThreshold / 2),
+          )
 
           for (const target of lowTargets) {
-            nextRacks = updateBiBInRacks(nextRacks, target.bib.id, (bib) =>
-              setBiBRemainingPercent(bib, 22 + Math.floor(Math.random() * 8)),
+            nextRacks = updateBiBInRacks(nextRacks, target.id, (bib) =>
+              setBiBRemainingPercent(bib, (criticalThreshold + lowStockThreshold) / 2),
             )
           }
 
-          const warningBib = criticalTarget?.bib.id ?? shuffled[0]?.bib.id
-          const nextWarnings = warningBib
-            ? [warningBib, ...state.sensorWarningBibIds.filter((id) => id !== warningBib)].slice(
-                0,
-                8,
-              )
-            : state.sensorWarningBibIds
+          const warningBib = criticalTarget.id
+          const nextWarnings = [
+            ...state.sensorWarningBibIds.filter((id) => id !== warningBib),
+            warningBib,
+          ].slice(-8)
 
           return buildActiveLocationUpdate(state, nextRacks, state.replacementHistory, nextWarnings)
         })
@@ -281,7 +257,7 @@ export const useInventoryStore = create<InventoryState>()(
         sensorWarningBibIdsByLocationId: state.sensorWarningBibIdsByLocationId,
       }),
       merge: (persisted, current) => {
-        const persistedState = persisted as Partial<InventoryState>
+        const persistedState = (persisted ?? {}) as Partial<InventoryState>
         const inventoriesByLocationId =
           persistedState.inventoriesByLocationId ?? current.inventoriesByLocationId
         const replacementHistoryByLocationId =

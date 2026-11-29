@@ -1,5 +1,7 @@
 import type { Location } from '../types'
 
+export const DEFAULT_LOCATION_ID = 'commons'
+
 export const LOCATIONS: Location[] = [
   {
     id: 'jones',

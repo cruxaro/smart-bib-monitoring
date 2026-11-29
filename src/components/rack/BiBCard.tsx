@@ -1,3 +1,4 @@
+import { formatWeight } from '../../utils/sensorReadings'
 import { Link } from 'react-router-dom'
 import { HiOutlineSwitchHorizontal } from 'react-icons/hi'
 import { Badge } from '../ui/Badge'
@@ -45,25 +46,25 @@ export function BiBCard({ bib, onReplace }: BiBCardProps) {
         <div className="mt-4 divide-y divide-border rounded-lg bg-surface px-3">
           <MetricRow
             label="Gross Sensor Weight"
-            value={`${bib.grossSensorWeight.toFixed(2)} lb`}
+            value={formatWeight(bib.grossSensorWeight)}
           />
-          <MetricRow label="Tare Weight" value={`${bib.tareWeight.toFixed(2)} lb`} />
-          <MetricRow label="Hose Offset" value={`${bib.hoseOffset.toFixed(2)} lb`} />
-          <MetricRow label="Net Syrup Weight" value={`${bib.netSyrupWeight.toFixed(2)} lb`} />
-          <MetricRow label="Remaining" value={`${bib.remainingPercent}%`} />
+          <MetricRow label="Tare Weight" value={formatWeight(bib.tareWeight)} />
+          <MetricRow label="Hose Offset" value={formatWeight(bib.hoseOffset)} />
+          <MetricRow label="Net Syrup Weight" value={formatWeight(bib.netSyrupWeight)} />
+          <MetricRow label="Remaining" value={`${bib.remainingPercent === null ? '—' : `${bib.remainingPercent}%`}`} />
         </div>
 
         <div className="mt-4">
           <div className="mb-1 flex items-center justify-between text-xs text-text-muted">
             <span>Fill level</span>
             <span className={bib.status === 'critical' ? 'font-semibold text-critical' : ''}>
-              {bib.remainingPercent}%
+              {bib.remainingPercent === null ? '—' : `${bib.remainingPercent}%`}
             </span>
           </div>
           <div className="h-2.5 overflow-hidden rounded-full bg-surface">
             <div
               className={`h-full rounded-full transition-all duration-500 ${getProgressBarClass(bib.status)}`}
-              style={{ width: `${bib.remainingPercent}%` }}
+              style={{ width: `${bib.remainingPercent ?? 0}%` }}
             />
           </div>
         </div>

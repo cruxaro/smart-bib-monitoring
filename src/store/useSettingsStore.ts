@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import type { SimulationSpeed } from '../types'
+import { DEFAULT_THRESHOLDS, normalizeThresholds } from '../utils/bibCalculations'
 import { useInventoryStore } from './useInventoryStore'
 
 export interface SettingsState {
@@ -19,8 +20,7 @@ export interface SettingsState {
 }
 
 const DEFAULT_SETTINGS = {
-  lowStockThreshold: 35,
-  criticalThreshold: 15,
+  ...DEFAULT_THRESHOLDS,
   simulationSpeed: 'normal' as SimulationSpeed,
   disturbanceSimulationEnabled: true,
   presentationModeEnabled: false,
@@ -32,10 +32,14 @@ export const useSettingsStore = create<SettingsState>()(
       ...DEFAULT_SETTINGS,
 
       setLowStockThreshold: (value) =>
-        set({ lowStockThreshold: Math.min(100, Math.max(1, value)) }),
+        set((state) =>
+          Number.isFinite(value) ? normalizeThresholds({ ...state, lowStockThreshold: value }) : state,
+        ),
 
       setCriticalThreshold: (value) =>
-        set({ criticalThreshold: Math.min(100, Math.max(1, value)) }),
+        set((state) =>
+          Number.isFinite(value) ? normalizeThresholds({ ...state, criticalThreshold: value }) : state,
+        ),
 
       setSimulationSpeed: (value) => set({ simulationSpeed: value }),
 
@@ -65,6 +69,19 @@ export const useSettingsStore = create<SettingsState>()(
     {
       name: 'smart-bib-settings',
       storage: createJSONStorage(() => localStorage),
+      merge: (persisted, current) => {
+        const saved = persisted as Partial<SettingsState> | undefined
+        const speed = saved?.simulationSpeed
+        return {
+          ...current,
+          ...normalizeThresholds({ ...DEFAULT_THRESHOLDS, ...saved }),
+          simulationSpeed: speed === 'slow' || speed === 'fast' ? speed : current.simulationSpeed,
+          disturbanceSimulationEnabled: typeof saved?.disturbanceSimulationEnabled === 'boolean'
+            ? saved.disturbanceSimulationEnabled
+            : current.disturbanceSimulationEnabled,
+          presentationModeEnabled: saved?.presentationModeEnabled === true,
+        }
+      },
     },
   ),
 )

@@ -21,16 +21,11 @@ export function DashboardPage() {
   const setPresentationModeEnabled = useSettingsStore(
     (s) => s.setPresentationModeEnabled,
   )
-  const preparePresentationDemo = useInventoryStore(
-    (s) => s.preparePresentationDemo,
-  )
   const summary = computeDashboardSummary(racks, thresholds)
   const recommendations = useMemo(
     () => generateRecommendations(racks, thresholds),
     [racks, thresholds],
   )
-
-
 
   const handleRefresh = () => {
     toast.success('Dashboard refreshed')
@@ -38,7 +33,6 @@ export function DashboardPage() {
 
   const handleStartDemo = () => {
     setPresentationModeEnabled(true)
-    preparePresentationDemo()
     toast.success('Presentation demo started')
   }
 

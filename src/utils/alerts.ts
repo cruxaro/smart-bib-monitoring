@@ -1,5 +1,6 @@
 import type { Alert, AlertSeverity, AlertType, Rack, ThresholdSettings } from '../types'
 import { enrichBiB } from './bibCalculations'
+import { getSensorHealthLabel } from './sensorReadings'
 
 function stableTimestamp(seed: string, minutesAgoMax = 90): string {
   let hash = 0
@@ -58,6 +59,22 @@ export function generateAlerts(
   for (const rack of racks) {
     for (const bib of rack.bibs) {
       const metrics = enrichBiB(bib, thresholds)
+      const sensorHealth = getSensorHealthLabel(metrics, sensorWarningBibIds)
+
+      if (sensorHealth.status !== 'healthy') {
+        alerts.push(
+          createAlert(
+            'sensor_warning',
+            rack.name,
+            rack.id,
+            bib.slot,
+            bib.flavor,
+            `Sensor base ${bib.label}: ${sensorHealth.label}.`,
+            'Inspect the sensor base and check its calibration.',
+            `${bib.id}-sensor`,
+          ),
+        )
+      }
 
       if (metrics.status === 'empty') {
         alerts.push(
@@ -96,7 +113,7 @@ export function generateAlerts(
             rack.id,
             bib.slot,
             bib.flavor,
-            `${bib.flavor} is at ${metrics.remainingPercent}% — below low stock threshold.`,
+            `${bib.flavor} is at ${metrics.remainingPercent}% — low stock.`,
             'Schedule a replacement during the next walkthrough.',
             `${bib.id}-low`,
           ),
@@ -104,7 +121,7 @@ export function generateAlerts(
       }
 
       if (
-        metrics.status === 'healthy' &&
+        metrics.status === 'healthy' && metrics.remainingPercent !== null &&
         metrics.remainingPercent <= thresholds.lowStockThreshold + 5
       ) {
         alerts.push(
@@ -117,21 +134,6 @@ export function generateAlerts(
             `${bib.flavor} will likely need replacement soon (${metrics.remainingPercent}% remaining).`,
             'Add to prep list for upcoming replacement window.',
             `${bib.id}-replace-soon`,
-          ),
-        )
-      }
-
-      if (sensorWarningBibIds.includes(bib.id)) {
-        alerts.push(
-          createAlert(
-            'sensor_warning',
-            rack.name,
-            rack.id,
-            bib.slot,
-            bib.flavor,
-            `Sensor base ${bib.label} reported unstable weight readings.`,
-            'Inspect hose connection and re-seat the BiB on the sensor base.',
-            `${bib.id}-sensor`,
           ),
         )
       }

@@ -1,3 +1,5 @@
+import { getProgressBarClass } from '../../utils/bibVisuals'
+import { formatWeight } from '../../utils/sensorReadings'
 import { Link } from 'react-router-dom'
 import { HiOutlineChevronRight } from 'react-icons/hi'
 import { Badge } from '../ui/Badge'
@@ -44,23 +46,15 @@ export function RackCard({ rack }: RackCardProps) {
                     {bib.label} · {bib.flavor}
                   </p>
                   <p className="text-xs text-text-muted">
-                    {bib.netSyrupWeight.toFixed(1)} lb net · {bib.remainingPercent}% remaining
+                    {formatWeight(bib.netSyrupWeight, 1)} net · {bib.remainingPercent === null ? '—' : `${bib.remainingPercent === null ? '—' : `${bib.remainingPercent}%`} remaining`}
                   </p>
                 </div>
                 <Badge variant={bib.status}>{statusLabel(bib.status)}</Badge>
               </div>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface">
                 <div
-                  className={[
-                    'h-full rounded-full transition-all duration-500',
-                    bib.status === 'healthy' && 'bg-healthy',
-                    bib.status === 'low' && 'bg-low',
-                    bib.status === 'critical' && 'bg-critical',
-                    bib.status === 'empty' && 'bg-text-muted',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                  style={{ width: `${bib.remainingPercent}%` }}
+                  className={`h-full rounded-full transition-all duration-500 ${getProgressBarClass(bib.status)}`}
+                  style={{ width: `${bib.remainingPercent ?? 0}%` }}
                 />
               </div>
             </li>

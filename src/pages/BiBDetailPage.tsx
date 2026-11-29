@@ -10,7 +10,7 @@ import { ReplaceBiBModal } from '../components/rack/ReplaceBiBModal'
 import { useAppStore } from '../store/useAppStore'
 import { useInventoryStore } from '../store/useInventoryStore'
 import { enrichBiB, statusLabel } from '../utils/bibCalculations'
-import { getFilteredReading, getRawReading, getSensorHealthLabel } from '../utils/sensorReadings'
+import { formatWeight, getFilteredReading, getSensorHealthLabel } from '../utils/sensorReadings'
 import { getBiBCardClasses, getProgressBarClass, getSuggestedAction } from '../utils/bibVisuals'
 import { useThresholds } from '../hooks/useThresholds'
 import type { BiBWithMetrics } from '../types'
@@ -62,9 +62,8 @@ export function BiBDetailPage() {
 
   if (!selectedLocationId || !bib) return null
 
-  const rawReading = getRawReading(bib.grossSensorWeight)
   const filteredReading = getFilteredReading(bib.id, bib.grossSensorWeight)
-  const sensorHealth = getSensorHealthLabel(bib.id, sensorWarningBibIds)
+  const sensorHealth = getSensorHealthLabel(bib, sensorWarningBibIds)
   const bibHistory = replacementHistory.filter((r) => r.bibId === bib.id)
   const suggestedAction = getSuggestedAction(bib.status, bib.flavor)
 
@@ -103,7 +102,7 @@ export function BiBDetailPage() {
             </div>
             <div className="text-right">
               <p className="text-3xl font-bold tabular-nums text-text-primary">
-                {bib.remainingPercent}%
+                {bib.remainingPercent === null ? '—' : `${bib.remainingPercent}%`}
               </p>
               <p className="text-sm text-text-secondary">remaining</p>
             </div>
@@ -113,7 +112,7 @@ export function BiBDetailPage() {
             <div className="h-3 overflow-hidden rounded-full bg-surface">
               <div
                 className={`h-full rounded-full transition-all duration-500 ${getProgressBarClass(bib.status)}`}
-                style={{ width: `${bib.remainingPercent}%` }}
+                style={{ width: `${bib.remainingPercent ?? 0}%` }}
               />
             </div>
           </div>
@@ -130,12 +129,12 @@ export function BiBDetailPage() {
 
         <Card padding="lg">
           <h2 className="mb-2 text-base font-semibold text-text-primary">Weight Readings</h2>
-          <DetailRow label="Gross Sensor Weight" value={`${bib.grossSensorWeight.toFixed(2)} lb`} />
-          <DetailRow label="Tare Weight" value={`${bib.tareWeight.toFixed(2)} lb`} />
-          <DetailRow label="Hose Offset" value={`${bib.hoseOffset.toFixed(2)} lb`} />
-          <DetailRow label="Net Syrup Weight" value={`${bib.netSyrupWeight.toFixed(2)} lb`} />
-          <DetailRow label="Raw Reading" value={`${rawReading.toFixed(2)} lb`} />
-          <DetailRow label="Filtered Reading" value={`${filteredReading.toFixed(2)} lb`} />
+          <DetailRow label="Gross Sensor Weight" value={formatWeight(bib.grossSensorWeight)} />
+          <DetailRow label="Tare Weight" value={formatWeight(bib.tareWeight)} />
+          <DetailRow label="Hose Offset" value={formatWeight(bib.hoseOffset)} />
+          <DetailRow label="Net Syrup Weight" value={formatWeight(bib.netSyrupWeight)} />
+          <DetailRow label="Raw Reading" value={formatWeight(bib.grossSensorWeight)} />
+          <DetailRow label="Filtered Reading" value={formatWeight(filteredReading)} />
         </Card>
 
         <Card padding="lg">

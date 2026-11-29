@@ -19,6 +19,8 @@ export function getSuggestedAction(status: BiBStatus, flavor: string): string | 
       return `Replace ${flavor} immediately — critical stock level reached.`
     case 'low':
       return `Schedule ${flavor} replacement during the next service window.`
+    case 'unavailable':
+      return 'Check the sensor reading and calibration.'
     case 'empty':
       return `Slot is empty. Install a new ${flavor} BiB to restore dispensing.`
     default:
@@ -35,6 +37,7 @@ export function getProgressBarClass(status: BiBStatus): string {
     case 'critical':
       return 'bg-critical'
     case 'empty':
+    case 'unavailable':
       return 'bg-text-muted'
   }
 }

@@ -1,4 +1,4 @@
-export type BiBStatus = 'healthy' | 'low' | 'critical' | 'empty'
+export type BiBStatus = 'healthy' | 'low' | 'critical' | 'empty' | 'unavailable'
 export type BiBSize = '5 gal' | '2.5 gal'
 export type SimulationSpeed = 'slow' | 'normal' | 'fast'
 export type AlertSeverity = 'info' | 'warning' | 'critical'
@@ -30,7 +30,7 @@ export interface BiB {
 
 export interface BiBWithMetrics extends BiB {
   netSyrupWeight: number
-  remainingPercent: number
+  remainingPercent: number | null
   status: BiBStatus
 }
 
