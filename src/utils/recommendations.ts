@@ -7,19 +7,21 @@ export function generateRecommendations(
 ): Recommendation[] {
   const recommendations: Recommendation[] = []
 
-  const allEnriched = racks.flatMap((rack) =>
-    rack.bibs.map((bib) => ({ bib: enrichBiB(bib, thresholds), rack })),
-  )
+  const enrichedRacks = racks.map((rack) => ({
+    ...rack,
+    bibs: rack.bibs.map((bib) => enrichBiB(bib, thresholds)),
+  }))
+  const allEnriched = enrichedRacks.flatMap((rack) => rack.bibs.map((bib) => ({ bib, rack })))
 
-  const dinnerWindowFlavors = allEnriched
+  const replacementCandidates = allEnriched
     .filter(
       ({ bib }) =>
         bib.remainingPercent !== null && (bib.status !== 'healthy' || bib.remainingPercent <= 40),
     )
     .sort((a, b) => (a.bib.remainingPercent ?? 100) - (b.bib.remainingPercent ?? 100))
 
-  if (dinnerWindowFlavors.length > 0) {
-    const target = dinnerWindowFlavors[0]
+  if (replacementCandidates.length > 0) {
+    const target = replacementCandidates[0]
     recommendations.push({
       id: 'replace-before-dinner',
       message: `Replace ${target.bib.flavor} before the next service (${target.rack.name}, slot ${target.bib.slot})`,
@@ -42,12 +44,10 @@ export function generateRecommendations(
     })
   }
 
-  const rackLowCounts = racks.map((rack) => {
-    const lowCount = allEnriched.filter(({ bib }) =>
-      bib.rackId === rack.id && (bib.status === 'low' || bib.status === 'critical'),
-    ).length
-    return { rack, lowCount }
-  })
+  const rackLowCounts = enrichedRacks.map((rack) => ({
+    rack,
+    lowCount: rack.bibs.filter((bib) => bib.status === 'low' || bib.status === 'critical').length,
+  }))
 
   const worstRack = rackLowCounts
     .filter((r) => r.lowCount >= 2)
