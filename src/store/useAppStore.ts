@@ -15,7 +15,7 @@ function syncInventoryLocation(locationId: string | null) {
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
-  selectedLocationId: DEFAULT_LOCATION_ID,
+  selectedLocationId: useInventoryStore.getState().activeLocationId,
 
   setSelectedLocation: (locationId) => {
     if (!LOCATIONS.some((location) => location.id === locationId)) return

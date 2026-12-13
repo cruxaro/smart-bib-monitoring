@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import type { BiB, BiBSize, DashboardSummary, Rack, ReplacementRecord } from '../types'
 import { createInitialRacks, resetBiBToFull } from '../data/initialInventory'
-import { DEFAULT_LOCATION_ID } from '../data/locations'
+import { DEFAULT_LOCATION_ID, LOCATIONS } from '../data/locations'
 import { computeDashboardSummary, enrichBiB } from '../utils/bibCalculations'
 import { useSettingsStore } from './useSettingsStore'
 
@@ -252,12 +252,15 @@ export const useInventoryStore = create<InventoryState>()(
       name: 'smart-bib-inventory-v2',
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
+        activeLocationId: state.activeLocationId,
         inventoriesByLocationId: state.inventoriesByLocationId,
         replacementHistoryByLocationId: state.replacementHistoryByLocationId,
         sensorWarningBibIdsByLocationId: state.sensorWarningBibIdsByLocationId,
       }),
       merge: (persisted, current) => {
         const persistedState = (persisted ?? {}) as Partial<InventoryState>
+        const savedLocation = persistedState.activeLocationId
+        const activeLocationId = LOCATIONS.find(({ id }) => id === savedLocation)?.id ?? DEFAULT_LOCATION_ID
         const inventoriesByLocationId =
           persistedState.inventoriesByLocationId ?? current.inventoriesByLocationId
         const replacementHistoryByLocationId =
@@ -272,12 +275,12 @@ export const useInventoryStore = create<InventoryState>()(
           inventoriesByLocationId,
           replacementHistoryByLocationId,
           sensorWarningBibIdsByLocationId,
-          activeLocationId: DEFAULT_LOCATION_ID,
+          activeLocationId,
           racks:
-            inventoriesByLocationId[DEFAULT_LOCATION_ID] ??
-            createInitialRacks(DEFAULT_LOCATION_ID),
-          replacementHistory: replacementHistoryByLocationId[DEFAULT_LOCATION_ID] ?? [],
-          sensorWarningBibIds: sensorWarningBibIdsByLocationId[DEFAULT_LOCATION_ID] ?? [],
+            inventoriesByLocationId[activeLocationId] ??
+            createInitialRacks(activeLocationId),
+          replacementHistory: replacementHistoryByLocationId[activeLocationId] ?? [],
+          sensorWarningBibIds: sensorWarningBibIdsByLocationId[activeLocationId] ?? [],
         }
       },
     },
