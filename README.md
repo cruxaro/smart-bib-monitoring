@@ -2,6 +2,8 @@
 
 Smart BiB Monitoring is a browser-based demo for tracking bag-in-box (BiB) beverage syrup inventory across university dining locations.
 
+Open the [signed-out BevSense demo](https://bevsense.netlify.app/) to explore the seeded inventory.
+
 ## Local setup
 
 Use Node.js 24 and npm. From the project directory, install the locked dependencies and start the development server.
